@@ -40,7 +40,7 @@ MATHTEXT_BASE_PT = MIN_TYPE_PT / MATHTEXT_SHRINK    # 7.96: the smallest label t
 # channel name. `typed_subscripts` rewrites a label mapping in place of `$_n$`.
 _TYPED_SUBSCRIPT = {f"$_{d}$": chr(0x2080 + d) for d in range(10)}
 
-# Every figure PDF the manuscript includes, in the order the paper presents them.
+# The figures of the original submission, by the stem each script writes, in the order the paper presents them.
 FIGURE_PDFS = [
     "Figure1_framework",
     "Figure2_simulation",

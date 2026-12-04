@@ -43,7 +43,7 @@ Environment:
                     loaded and applied unchanged; when unset, it is selected on this sample at NMIN
                     and written to <work>/policy/FEATURE_MAP.json for reuse. Prespecifying the map on
                     an independent split is the primary design; selecting it here is the in-sample
-                    sensitivity the manuscript reports. Which of the two happened
+                    sensitivity the paper reports. Which of the two happened
                     is recorded per channel in `transport_feature`: `map_source`, `map_file`,
                     `map_prespecified`, `map_cells_retained` and `map_cells_total`.
                     `analysis/transport_diagnostics.py` reads the same file, so one map governs both.

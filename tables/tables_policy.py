@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manuscript tables for the linkage, the one-step policy comparison under the two
+"""Tables for the linkage, the one-step policy comparison under the two
 transport scenarios, the full grid of shifts, the level and the diagnostics.
 """
 from alarmreplay.paths import WORK as R, TABLES, ensure

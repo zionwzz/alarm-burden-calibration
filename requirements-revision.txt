@@ -1,0 +1,17 @@
+# Exact versions the revision was run with. requirements.txt holds the minimum versions the code
+# supports; this file records what was actually used.
+#
+# Under Python 3.13.18, `pip install -r requirements-revision.txt` gives the environment in which the
+# additional simulation scenarios (simulation/simulate_extensions.py), the table generator of the
+# revision (tables/tables_revision.py), the figure scripts and the tests were run:
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+#
+# The clinical analyses of the revision were run under Python 3.10.12 with numpy 2.2.6: the two scans
+# added in revision (scan/scan_linkage_sensitivity.py and scan/scan_alarm_spacing.py, standard library
+# only) and analysis/linkage_sensitivity.py, analysis/specification_sensitivity.py and
+# analysis/revision_descriptives.py (NumPy only).
+#
+# The framework diagram (figures/fig1_framework.tex, TikZ) was compiled with pdfTeX 1.40.22
+# (TeX Live 2022).

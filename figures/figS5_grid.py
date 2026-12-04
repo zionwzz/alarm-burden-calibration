@@ -86,7 +86,7 @@ def panel_reduction(ax, P, ch, show_y):
     ax.set_ylim(YMIN, YMAX)
     ax.set_yticks([-100, -50, 0, 50, 100])
     if show_y:
-        ax.set_ylabel("Reduction in linked burden (%)", labelpad=2)
+        ax.set_ylabel("Reduction in linked\nalarm-time burden (%)", labelpad=1, linespacing=1.15)
     else:
         ax.set_yticklabels([])
     st.tidy(ax, grid_axis="y")
@@ -118,7 +118,7 @@ def main():
     figpage.use_page_type(mpl)
     P = load()
     fig = figpage.page_figure(plt, 4.3)
-    gs = fig.add_gridspec(2, 4, left=0.115, right=0.985, top=0.930, bottom=0.200,
+    gs = fig.add_gridspec(2, 4, left=0.130, right=0.985, top=0.930, bottom=0.200,
                           wspace=0.14, hspace=0.22)
     for c, (ch, label) in enumerate(CHANNELS):
         ax = fig.add_subplot(gs[0, c])

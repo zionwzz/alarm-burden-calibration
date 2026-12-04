@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render held-out burden ratios and prespecified validation criteria from the exported plot data."""
+"""Render held-out alarm-second ratios and prespecified validation criteria from the exported plot data."""
 import csv
 import os
 import sys
@@ -24,7 +24,9 @@ OUT = paths.FIGOUT
 CHANNEL_LABEL = figpage.typed_subscripts(st.CHANNEL_LABEL)
 
 BAND = (0.80, 1.25)
-CRITERIA = [("Burden", "burden"), ("Recall", "recall"), ("Onset", "onset")]
+# The first criterion is the ratio of reconstructed to recorded alarm seconds drawn in panel A; it is
+# labelled as that ratio, not as an unqualified "burden".
+CRITERIA = [("Ratio", "burden"), ("Recall", "recall"), ("Onset", "onset")]
 
 
 def load():
@@ -61,7 +63,7 @@ def forest(ax, rows):
     ax.set_xlim(0.72, 3.4)
     ax.set_xticks([0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0])
     ax.set_xticklabels(["0.8", "1", "1.25", "1.5", "2", "2.5", "3"])
-    ax.set_xlabel("Burden ratio: reconstructed ÷ recorded alarm-seconds", labelpad=1,
+    ax.set_xlabel("Alarm-second ratio: reconstructed ÷ recorded", labelpad=1,
                   fontsize=7.4)
     ax.set_ylim(-0.6, len(rows) - 0.4)
     # a direct label on the shaded swatch, not a note: it names the band and nothing else

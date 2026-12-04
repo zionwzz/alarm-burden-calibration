@@ -13,7 +13,7 @@ B: mean positive reward by duration for the laws that do not depend on overshoot
 C: mean positive reward by overshoot class in scenarios B and C, with the composition shift.
 D: probability of no annunciation by duration in scenarios I and J.
 
-Scenario letters in this file are the simulation's keys; the figure prints the manuscript's
+Scenario letters in this file are the simulation's keys; the figure prints the paper's
 letters through `alarmreplay/scenarios.py`.
 """
 import os

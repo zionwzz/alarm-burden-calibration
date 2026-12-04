@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the eight scan families under the shared conventions into a fresh working tree.
+"""Run the scan families under the shared conventions into a fresh working tree.
 
 The runner is a plan by default: it lists every job it would run -- scanner, sample, stripes,
 the number of admissions each stripe should process -- and the paths it would read and
@@ -28,6 +28,10 @@ modal limits from the epidemiology rows):
   pd_full   the same at the recorded limit over the whole fitting split (representativeness)
   pd3_*     scan_counterfactual_joint.py    FIT phase 0, FIT phase 2, TUNE phase 0
   s2        scan_measurement_conventions.py held-out split, eleven conventions
+  ls        scan_linkage_sensitivity.py     every-fourth fitting admission: thirteen alternative
+                                            linkage conventions (added in revision)
+  as        scan_alarm_spacing.py           the same admissions: the spacing of alarm records in
+                                            time; reads the ls rows, so it waits for ls
 """
 import argparse, csv, datetime, json, os, shutil, subprocess, sys, time
 
@@ -68,6 +72,9 @@ def jobs(rows, splitmap, nstr):
     add("pd3_FIT4p2", "scan_counterfactual_joint.py", ["{k}", "{N}", "{B}"], {"PD3_PHASE": "2"}, "cache/pd3_state_p2_{k}.json", sample(rows, splitmap, "FIT", 4, 2), ["policy/pd3_rows_p2_{k}.csv"])
     add("pd3_TUNE2p0", "scan_counterfactual_joint.py", ["{k}", "{N}", "{B}"], {"PD3_SPLIT": "TUNE", "PD3_SUB": "2"}, "cache/pd3_state_TUNE2p0_{k}.json", sample(rows, splitmap, "TUNE", 2, 0), ["policy/pd3_rows_TUNE2p0_{k}.csv"])
     add("s2", "scan_measurement_conventions.py", ["{k}", "{N}", "{B}"], {}, "cache/s2_state_{k}.json", sample(rows, splitmap, "TEST"), ["sensitivity/s2_rows_{k}.csv"])
+    add("ls", "scan_linkage_sensitivity.py", ["{k}", "{N}", "{B}"], {}, "cache/ls_state_{k}.json", sample(rows, splitmap, "FIT", 4, 0),
+        ["sensitivity/ls_rows_{k}.csv", "sensitivity/ls_cases_{k}.csv", "sensitivity/ls_exc_{k}.csv", "sensitivity/ls_flags_{k}.csv"])
+    add("as", "scan_alarm_spacing.py", ["{k}", "{N}", "{B}"], {}, "cache/as_state_{k}.json", sample(rows, splitmap, "FIT", 4, 0), ["sensitivity/as_rows_{k}.csv"])
     return J
 
 
@@ -149,11 +156,12 @@ def main():
     env = dict(os.environ, ALARM_WORK=W, ALARM_TELEMETRY=a.telemetry, ALARM_COHORT=a.cohort, PYTHONPATH=REPO)
     # A small scheduler: up to N stripe processes at a time, refilled as soon as one exits, so
     # the tail of one job and the head of the next share the cores. Pending (job, stripe) pairs
-    # are taken in job order; s2 is last and needs a1 complete, which the order guarantees.
+    # are taken in job order; s2 needs a1 complete and as needs ls complete, so each waits for it.
     def pending_pairs():
         pend = [(j, k) for j in J for k in range(N) if progress(W, j, N)[k] < j["intended"][k]]
-        if any(j["name"] == "a1" for j, _ in pend):
-            pend = [(j, k) for j, k in pend if j["name"] != "s2"]
+        for first, then in (("a1", "s2"), ("ls", "as")):
+            if any(j["name"] == first for j, _ in pend):
+                pend = [(j, k) for j, k in pend if j["name"] != then]
         return pend
 
     def launch(j, k, B):

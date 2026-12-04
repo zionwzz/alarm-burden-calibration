@@ -106,7 +106,7 @@ def tidy(ax, grid_axis="y"):
 
 
 def save(fig, stem, outdir):
-    """Write the editable vector PDF the manuscript includes and a high-resolution PNG preview."""
+    """Write the figure as an editable vector PDF and a high-resolution PNG preview."""
     import os
     os.makedirs(outdir, exist_ok=True)
     pdf = os.path.join(outdir, stem + ".pdf")

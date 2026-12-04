@@ -8,7 +8,6 @@ import matplotlib as mpl
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Rectangle
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -67,12 +66,9 @@ def panel(ax, rows, shift, show_y=True):
         d = float(r["corrected_duration_pct"])
         dz = float(r["corrected_overshoot_pct"]) if r["corrected_overshoot_pct"] else np.nan
 
-        # the scenario range, as a band across the two calibrated sub-rows rather than a bar on one
-        # line: it spans the two point estimates and nothing else, and it is not an interval.
-        if np.isfinite(dz):
-            ax.add_patch(Rectangle((min(d, dz), y + ROW["lrc_dz"] - 0.055),
-                                   abs(d - dz), ROW["lrc_d"] - ROW["lrc_dz"] + 0.11,
-                                   facecolor="#DCDFE2", edgecolor="none", alpha=alpha, zorder=1))
+        # No band is drawn between the two calibrated estimates. They are estimates under two
+        # transport specifications, each with its own sampling interval; the span between them is
+        # neither an interval nor a bound, and a shaded band invited that reading.
 
         for key, val, lo, hi, colour, marker in [
             ("replay", rep, None, None, st.REPLAY, "o"),
@@ -135,13 +131,13 @@ def main():
     # points here is that many points on the page (figures/figpage.py).
     figpage.use_page_type(mpl)
     rows = load()
-    fig = figpage.page_figure(plt, 2.45)
+    fig = figpage.page_figure(plt, 2.46)
     gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 0.60], left=0.228, right=0.976,
-                          top=0.860, bottom=0.430, wspace=0.11)
+                          top=0.862, bottom=0.408, wspace=0.11)
 
     ax_a = fig.add_subplot(gs[0, 0])
     panel(ax_a, rows, SHIFT)
-    st.panel(ax_a, "A", "Reduction in linked alarm burden")
+    st.panel(ax_a, "A", "Linked alarm-time reduction")
     ax_a.title.set_fontsize(7.8)          # so the title clears the B panel letter
     ax_a.set_xlim(18, 96)
     ax_a.set_xticks([20, 40, 60, 80])
@@ -162,18 +158,15 @@ def main():
                markeredgecolor="white", markeredgewidth=0.5, label="Replay, uncorrected"),
         Line2D([0], [0], color=st.LRC_D, marker="s", ms=4.2, ls=CI_STYLE["lrc_d"][0], lw=1.4,
                markeredgecolor="white", markeredgewidth=0.5,
-               label="Calibrated, duration transport"),
+               label="Calibrated, duration-only, with 95% sampling interval"),
         Line2D([0], [0], color=st.LRC_DZ, marker="D", ms=4.2, ls=CI_STYLE["lrc_dz"][0], lw=1.4,
                markeredgecolor="white", markeredgewidth=0.5,
-               label="Calibrated, feature-augmented"),
-        Patch(facecolor="#DCDFE2", edgecolor="none", label="Scenario range"),
+               label="Calibrated, feature-augmented, with 95% sampling interval"),
     ]
-    # The key names the marks and nothing else. What the intervals are, and what the scenario range
-    # is not, is a statement about the estimates and belongs in the caption.
-    # two rows rather than four columns: a one-row key is wider than the axes, and the tight
-    # bounding box then widens the whole figure, which costs type size on placement.
-    fig.legend(handles=handles, loc="lower center", ncol=2, bbox_to_anchor=(0.56, 0.060),
-               fontsize=7.0, handlelength=2.2, columnspacing=1.8, labelspacing=0.55)
+    # The key names the marks and says what the interval is: a sampling interval, conditional on the
+    # specification it belongs to.
+    fig.legend(handles=handles, loc="lower center", ncol=1, bbox_to_anchor=(0.56, 0.012),
+               fontsize=7.0, handlelength=2.2, labelspacing=0.45)
     figpage.save_fixed(fig, "Figure5_policy", OUT, plt)
 
 

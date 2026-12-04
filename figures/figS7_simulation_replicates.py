@@ -6,7 +6,7 @@ truths (`SIMULATION_LINKED_REWARD.json`); the replicate mean of each box is asse
 recorded bias before drawing. One panel per scenario, one row per estimator: the box spans the
 interquartile range of estimate minus truth, the line inside it is the median, the whiskers reach
 the 2.5th and 97.5th percentiles, and replicates beyond them are drawn individually. The panels
-carry the manuscript's scenario letters (`alarmreplay/scenarios.py`).
+carry the paper's scenario letters (`alarmreplay/scenarios.py`).
 """
 import csv
 import json

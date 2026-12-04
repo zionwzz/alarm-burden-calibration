@@ -14,7 +14,7 @@ Panel B: coverage of the 95% patient-cluster bootstrap intervals in the same row
 Panels C and D: the feature-augmented estimator as the patient count grows, in scenarios A and J:
 coverage, and the empirical standard deviation beside the mean bootstrap standard error.
 
-Scenario letters in this file are the simulation's keys; the figure prints the manuscript's
+Scenario letters in this file are the simulation's keys; the figure prints the paper's
 letters through `alarmreplay/scenarios.py`.
 """
 import csv
@@ -42,7 +42,7 @@ OUT = paths.FIGOUT
 # Rows from top to bottom, grouped by what the scenario stresses: the transport condition holds
 # (A, G, D); the overshoot composition shifts (B, C); observed zeros at every duration (I, J); an
 # identification condition deliberately fails (E, F). Labels are short enough for a 7 pt tick.
-# simulation keys with the manuscript's letters (alarmreplay/scenarios.py) in front of the labels
+# simulation keys with the paper's letters (alarmreplay/scenarios.py) in front of the labels
 ROWS = [(k, f"{L[k]}  {name}") for k, name in [
     ("A", "Transport holds"),
     ("G", "Stronger dependence"),

@@ -16,40 +16,42 @@ are all here.
 
 ## What is here, and what is not
 
-The repository holds the analysis and simulation code, the synthetic tests and the figure-generation
-sources. It does not hold the ALOTT records, any derived patient- or
+The repository holds code only: the analysis and simulation code, the synthetic tests, and the scripts
+that generate the tables and figures. It does not hold the ALOTT records, any derived patient- or
 admission-level dataset, the study's cohort table or split record, the fitted calibration maps, the
-aggregate analysis results the tables and figures were generated from, or the saved simulation
-replicates. The ALOTT database (version 1.0.0) is distributed by PhysioNet to credentialed users under
-its Restricted Health Data Use Agreement and License; a reanalysis needs that access together with the
-study-specific cohort and split records. The simulation, its tables and its figures regenerate from
-the code alone.
+aggregate analysis results the tables and figures were generated from, the rendered tables and figures,
+or the saved simulation replicates. The ALOTT database (version 1.0.0) is distributed by PhysioNet to
+credentialed users under its Restricted Health Data Use Agreement and License; a reanalysis needs that
+access together with the study-specific cohort and split records. The simulation, its tables and its
+figures regenerate from the code alone.
 
 ## Layout
 
 | Directory | Contents |
 |---|---|
 | `alarmreplay/` | The package: the linked-reward estimator and bootstrap (`linked_reward.py`), the conventions shared by every scanner (`scan_common.py`), the lag-truncation routines (`truncation.py`), the cohort-restriction hook (`cohort.py`), the figure style (`figstyle_lrc.py`), the simulation scenario lettering (`scenarios.py`) and the filesystem locations (`paths.py`). |
-| `scan/` | The eight scans of the telemetry release: alarm epidemiology, delay-model fitting grid, crossing-to-annunciation lead, linkage, linked features, replay at candidate limits (marginal and joint with overshoot) and the measurement-convention scan. Each is resumable and writes one row file per stripe. |
-| `analysis/` | The downstream analyses: delay-model selection and its held-out adjudication, the tuning-set feature map, the linked-reward analysis over the limit-shift grid, transport and support diagnostics, the stochastic-order check, stability and influence checks, and the oncology strata. |
-| `simulation/` | The simulation study: data-generating laws and estimators (`simulate_linked_reward.py`), the submitted runs with their seeds (`run_submission_simulations.py`) and the generator of the simulation tables and findings paragraphs (`make_sim_table.py`). |
-| `figures/` | One script per data figure and per simulation figure, and the page geometry every figure is built to (`figpage.py`). |
-| `tables/` | The generators of the manuscript's data tables. |
-| `tests/`, `tools/test_*.py` | Synthetic tests: every scanner end to end on a synthetic release, the shared conventions, the cohort hook, the estimator, and numerical checks of the algebra and the linkage conventions. |
-| `tools/` | The scan driver, the completeness and joint-cell identity checks, the remover of duplicated row blocks after an interrupted scan, the tuning-map builder, the plot-data exporter, the comparison of the prespecified and in-sample maps, and the cohort-restriction tools. |
+| `scan/` | The eight scans of the telemetry release behind the submitted analysis: alarm epidemiology, delay-model fitting grid, crossing-to-annunciation lead, linkage, linked features, replay at candidate limits (marginal and joint with overshoot) and the measurement-convention scan. Two scans were added in revision: the linkage-convention sensitivity scan (`scan_linkage_sensitivity.py`) and the alarm-record spacing scan (`scan_alarm_spacing.py`). Each is resumable and writes one row file per stripe. |
+| `analysis/` | The downstream analyses: delay-model selection and its held-out adjudication, the tuning-set feature map, the linked-reward analysis over the limit-shift grid, transport and support diagnostics, the stochastic-order check, stability and influence checks, and the oncology strata. Added in revision: sensitivity to the linkage convention (`linkage_sensitivity.py`), sensitivity to cell boundaries and pooling rules together with deliberate departures from reward transport (`specification_sensitivity.py`), and the descriptive summaries of alarm states, recording availability and cell values (`revision_descriptives.py`). |
+| `simulation/` | The simulation study: data-generating laws and estimators (`simulate_linked_reward.py`), the submitted runs with their seeds (`run_submission_simulations.py`), the generator of the simulation tables (`make_sim_table.py`) and the scenarios J to Q added in revision, with their seeds (`simulate_extensions.py`). |
+| `figures/` | One script per figure: Matplotlib scripts for the data and simulation figures, the TikZ source of the framework diagram (`fig1_framework.tex`), and the page geometry every figure is built to (`figpage.py`). |
+| `tables/` | The generators of the data tables; `tables_revision.py` writes every table added in revision from the aggregate records. |
+| `tests/`, `tools/test_*.py` | Synthetic tests: every scanner end to end on a synthetic release, the shared conventions, the cohort hook, the estimator, and numerical checks of the algebra and the linkage conventions. The revision tests check the sensitivity scan against the primary scans, each alternative linkage convention on worked examples, the alarm-record spacing scan against hand counts, and the sensitivity analyses against the module estimator. |
+| `tools/` | The scan driver, the completeness and joint-cell identity checks, the remover of duplicated row blocks after an interrupted scan, the tuning-map builder, the plot-data exporter, the comparison of the prespecified and in-sample maps, the cohort-restriction tools, and the check of the revision scan against the primary scans (`check_revision_scan.py`). |
 
 `generated/` (tables, figures and plot data written by the generators), `work/` (a working tree),
 `data/` and `simulation/results/` are created on demand and are not tracked.
 
 ## Without the ALOTT release
 
-Python 3.11 with `pip install -r requirements.txt` (NumPy, SciPy, Matplotlib), and a TeX
-distribution with pdfLaTeX, BibTeX and TikZ for the manuscript and the framework diagram.
+Python 3.11 with `pip install -r requirements.txt` (NumPy, SciPy, Matplotlib). The framework diagram
+alone is drawn in TikZ and needs a TeX distribution with pdfLaTeX.
 
 ```sh
-make test                 # estimator, algebra and linkage checks; the scanners on a synthetic release
-make simulation           # the submitted simulation runs, then the simulation tables and findings text
-make simulation-figures   # Figures 2, S6 and S7 from the simulation results
+make test                    # estimator, algebra and linkage checks; the scanners on a synthetic release
+make simulation              # the submitted simulation runs, then the simulation tables
+make simulation-extensions   # scenarios J to Q, added in revision, then the simulation tables of the revision
+make simulation-figures      # Figures 2, S6, S7 and S8 from the simulation results; Figure S9 from the code
+make framework-figure        # Figure 1, the framework diagram, from figures/fig1_framework.tex
 ```
 
 `make simulation` is computationally intensive: four million pseudo-patients per scenario define the
@@ -57,11 +59,25 @@ population truths, each of the nine scenarios uses 500 replicates with 200 patie
 resamples in the first 400, and the patient-count sweeps use 400 replicates per size. Every seed is
 fixed in `run_submission_simulations.py`; replicate-level estimates and intervals are saved so that
 coverage can be rescored without regenerating data. The simulation keys its scenarios by the letters
-of the code (`A`, `B`, `C`, `D`, `E`, `F`, `G`, `I`, `J`), which the seeds are tied to; the manuscript
+of the code (`A`, `B`, `C`, `D`, `E`, `F`, `G`, `I`, `J`), which the seeds are tied to; the paper
 letters the same scenarios `A` to `I` in the order of its design table, and `alarmreplay/scenarios.py`
-holds the correspondence that the tables and figures print through. The simulation tables and
-findings paragraphs in the manuscript were generated by `simulation/make_sim_table.py` and then edited
-for the final text; the numbers are the generated ones.
+holds the correspondence that the tables and figures print through. `simulation/make_sim_table.py`
+writes the simulation tables of these nine scenarios from the saved results.
+
+`make simulation-extensions` runs the eight scenarios added in revision (`simulation/simulate_extensions.py`:
+a nonlinear and non-monotone reward, strongly dependent duration and overshoot, alarm runs that span
+several excursions with the alarm stream and the linkage rule simulated, patients as unequal as in
+the application, baseline support removed by degrees, and reward transport violated by degrees and
+through the persistence clock). Each uses 500 replicates, the first 400 with 200 bootstrap resamples,
+and a population contrast from four million pseudo-patients (two million where the alarm stream is
+simulated). Its seeds are fixed in the script and are separate from those of the nine submitted
+scenarios, whose results it does not touch. `requirements-revision.txt` records the exact versions
+the revision was run with.
+
+`make simulation-figures` also draws Figure S9, the worked linkage examples, from the linkage code
+alone. The frequencies under its panel titles are results of the clinical analysis, read from
+`<work>/revision/LINKAGE_SENSITIVITY.json`; where that record is absent the examples are drawn
+without them.
 
 ## With authorised ALOTT access
 
@@ -99,17 +115,39 @@ python3 analysis/stability_checks.py 1 && python3 analysis/stability_checks.py 2
 make plotdata tables data-figures                      # generated/plot_data, generated/tables, generated/figures
 ```
 
+The analyses added in revision need two further scans of the every-fourth fitting admission, which
+the driver runs as jobs `ls` (thirteen alternative linkage conventions, the difficult linkage
+configurations and the recorded alarm-state fields) and `as` (the spacing of alarm records in time;
+it reads the `ls` rows and waits for them):
+
+```sh
+python3 tools/run_scans.py --work <work> --telemetry <telemetry> --cohort <cohort table> \
+    --design-dir <design> --stripes 4 --only ls,as --execute
+ALARM_ORIG_WORK=<work> make revision-analysis    # check against the primary scans, then the three analyses
+make revision-tables revision-figures            # generated/tables and Figures 6, S10 and S11
+```
+
+`ALARM_ORIG_WORK` names the working tree of the primary analysis; it is the same tree as `ALARM_WORK`
+unless the revision scans were run in a tree of their own. `tools/check_revision_scan.py` confirms
+that the sensitivity scan at its default convention returns, admission by admission, what the
+primary scans returned, and `analysis/linkage_sensitivity.py` and
+`analysis/specification_sensitivity.py` record, as `matches_primary_record`, whether their default
+rows reproduce the primary estimates and intervals. The three analyses write `LINKAGE_SENSITIVITY.json`, `SPECIFICATION_SENSITIVITY.json` and
+`REVISION_DESCRIPTIVES.json` under `<work>/revision/`; these hold aggregate results only, with every
+cell of fewer than 30 excursions suppressed in the cell-level summaries, and no identifier.
+
 The linked-reward analysis takes the tuning-set feature map through `ALARM_FEATURE_MAP`; run without
-it, in a working tree of its own, it selects the map in sample, which is the sensitivity the
-manuscript reports (`ALARM_INSAMPLE_LINK_ANALYSIS` names that run's output for the tables).
+it, in a working tree of its own, it selects the map in sample, which is the in-sample sensitivity
+analysis (`ALARM_INSAMPLE_LINK_ANALYSIS` names that run's output for the tables).
 `analysis/link_analysis.py` also accepts `ALARM_COHORT_SUBSET`, a file naming admissions by `aCSN`,
 to restrict an arm to a subgroup, with `tools/make_cohort_subset.py` and
 `tools/matched_size_control.py` beside it; the submitted analysis uses every admission of the analysis
 subsample.
 
 The table and figure generators read a completed working tree, or a copy of its analysis records in the
-same layout, and write under `generated/`; the manuscript's captions and notes are editorial, and the
-numbers are the generated ones.
+same layout, and write under `generated/`. The figures of the original submission were rendered with
+Matplotlib 3.10 and those drawn in revision with Matplotlib 3.11.2 (`requirements-revision.txt`);
+another version draws the same marks with small differences in glyph placement.
 
 ## Data and ethics
 
@@ -123,5 +161,5 @@ PhysioNet; in particular, no derived dataset that carries the release's identifi
 
 ## Citation and license
 
-Please cite the manuscript when using this code; `CITATION.cff` carries the reference. The code is
+Please cite the accompanying article when using this code; `CITATION.cff` carries the reference. The code is
 released under the MIT License.

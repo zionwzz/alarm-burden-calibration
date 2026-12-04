@@ -124,16 +124,16 @@ def ratio_panel(ax, cells, faint, show_y):
         for yc in (lop, hip):
             ax.plot([x - 0.09 * SLOT, x + 0.09 * SLOT], [yc, yc], color=pc, lw=0.7, zorder=2)
 
-    # occupancy rug: where the replayed burden sits across the exact cells
+    # occupancy rug: where the replayed crossing time sits across the exact cells
     w = n * d
     w = w / w.max() if w.max() else w
     for di, wi in zip(d, w):
         ax.plot([di, di], [Y0 + 0.012, Y0 + 0.012 + 0.048 * wi], color="#B0B5BA", lw=0.9,
                 solid_capstyle="butt", zorder=1)
-    # the tail's share of burden-weighted occupancy: a measured value annotating the shaded region,
+    # the tail's share of replayed crossing time: a measured value annotating the shaded region,
     # not a note about it
     share = sum(r[0] * r[4] for r in pooled) / sum(r[0] * r[4] for r in exact + pooled)
-    ax.text(TAIL0 + 2 * SLOT, Y1 - 0.01, f"{100 * share:.0f}%\nof burden", ha="center", va="top",
+    ax.text(TAIL0 + 2 * SLOT, Y1 - 0.01, f"{100 * share:.0f}% of\ncrossing time", ha="center", va="top",
             fontsize=7.0, color=st.MUTED, linespacing=1.25)
 
     ax.set_xlim(-4, TAIL0 + 4 * SLOT + 2)

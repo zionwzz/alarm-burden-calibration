@@ -18,7 +18,7 @@ The script writes JSON summaries and replicate-level CSV files. The
 main simulation has 500 replicates, with 200 bootstrap resamples in the first
 400; patient-count checks use 400 replicates throughout. All seeds are explicit.
 The supplement's simulation section states the complete data-generating laws; the simulation
-keys its scenarios A, B, C, D, E, F, G, I, J, which the manuscript letters A to I in the order
+keys its scenarios A, B, C, D, E, F, G, I, J, which the paper letters A to I in the order
 of its design table (`alarmreplay/scenarios.py`).
 """
 from __future__ import annotations
