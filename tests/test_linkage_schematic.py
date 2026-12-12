@@ -1,4 +1,4 @@
-"""The worked examples of Supplementary Figure S9 against the scanner that the analysis uses.
+"""The worked examples of Supplementary Figure S2 against the scanner that the analysis uses.
 
 The figure script restates the default linkage convention in a few lines so that the panels are
 computed and not drawn by hand. This test writes the figure's eight synthetic episodes into one
@@ -16,7 +16,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 from tests import synth  # noqa: E402
 
 try:
-    import figS9_linkage_cases as fig  # noqa: E402
+    import figS2_linkage_cases as fig  # noqa: E402
 except Exception as err:                       # matplotlib is needed to import the figure script
     fig = None
     IMPORT_ERROR = err

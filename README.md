@@ -32,7 +32,7 @@ figures regenerate from the code alone.
 | `alarmreplay/` | The package: the linked-reward estimator and bootstrap (`linked_reward.py`), the conventions shared by every scanner (`scan_common.py`), the lag-truncation routines (`truncation.py`), the cohort-restriction hook (`cohort.py`), the figure style (`figstyle_lrc.py`), the simulation scenario lettering (`scenarios.py`) and the filesystem locations (`paths.py`). |
 | `scan/` | The eight scans of the telemetry release behind the submitted analysis: alarm epidemiology, delay-model fitting grid, crossing-to-annunciation lead, linkage, linked features, replay at candidate limits (marginal and joint with overshoot) and the measurement-convention scan. Two scans were added in revision: the linkage-convention sensitivity scan (`scan_linkage_sensitivity.py`) and the alarm-record spacing scan (`scan_alarm_spacing.py`). Each is resumable and writes one row file per stripe. |
 | `analysis/` | The downstream analyses: delay-model selection and its held-out adjudication, the tuning-set feature map, the linked-reward analysis over the limit-shift grid, transport and support diagnostics, the stochastic-order check, stability and influence checks, and the oncology strata. Added in revision: sensitivity to the linkage convention (`linkage_sensitivity.py`), sensitivity to cell boundaries and pooling rules together with deliberate departures from reward transport (`specification_sensitivity.py`), and the descriptive summaries of alarm states, recording availability and cell values (`revision_descriptives.py`). |
-| `simulation/` | The simulation study: data-generating laws and estimators (`simulate_linked_reward.py`), the submitted runs with their seeds (`run_submission_simulations.py`), the generator of the simulation tables (`make_sim_table.py`) and the scenarios J to Q added in revision, with their seeds (`simulate_extensions.py`). |
+| `simulation/` | The simulation study: data-generating laws and estimators (`simulate_linked_reward.py`), the submitted runs with their seeds (`run_submission_simulations.py`), the generator of the simulation diagnostics tables (`make_sim_table.py`) and the eight scenarios added in revision, with their seeds (`simulate_extensions.py`). |
 | `figures/` | One script per figure: Matplotlib scripts for the data and simulation figures, the TikZ source of the framework diagram (`fig1_framework.tex`), and the page geometry every figure is built to (`figpage.py`). |
 | `tables/` | The generators of the data tables; `tables_revision.py` writes every table added in revision from the aggregate records. |
 | `tests/`, `tools/test_*.py` | Synthetic tests: every scanner end to end on a synthetic release, the shared conventions, the cohort hook, the estimator, and numerical checks of the algebra and the linkage conventions. The revision tests check the sensitivity scan against the primary scans, each alternative linkage convention on worked examples, the alarm-record spacing scan against hand counts, and the sensitivity analyses against the module estimator. |
@@ -48,9 +48,9 @@ alone is drawn in TikZ and needs a TeX distribution with pdfLaTeX.
 
 ```sh
 make test                    # estimator, algebra and linkage checks; the scanners on a synthetic release
-make simulation              # the submitted simulation runs, then the simulation tables
-make simulation-extensions   # scenarios J to Q, added in revision, then the simulation tables of the revision
-make simulation-figures      # Figures 2, S6, S7 and S8 from the simulation results; Figure S9 from the code
+make simulation              # the submitted simulation runs, then the tables of simulation diagnostics
+make simulation-extensions   # the eight scenarios added in revision, then the simulation performance tables
+make simulation-figures      # Figures 2, S7, S8 and S9 from the simulation results; Figure S2 from the code
 make framework-figure        # Figure 1, the framework diagram, from figures/fig1_framework.tex
 ```
 
@@ -58,11 +58,9 @@ make framework-figure        # Figure 1, the framework diagram, from figures/fig
 population truths, each of the nine scenarios uses 500 replicates with 200 patient-cluster bootstrap
 resamples in the first 400, and the patient-count sweeps use 400 replicates per size. Every seed is
 fixed in `run_submission_simulations.py`; replicate-level estimates and intervals are saved so that
-coverage can be rescored without regenerating data. The simulation keys its scenarios by the letters
-of the code (`A`, `B`, `C`, `D`, `E`, `F`, `G`, `I`, `J`), which the seeds are tied to; the paper
-letters the same scenarios `A` to `I` in the order of its design table, and `alarmreplay/scenarios.py`
-holds the correspondence that the tables and figures print through. `simulation/make_sim_table.py`
-writes the simulation tables of these nine scenarios from the saved results.
+coverage can be rescored without regenerating data. `simulation/make_sim_table.py` writes the tables
+of truth precision, sample diagnostics and patient counts of these nine scenarios from the saved
+results.
 
 `make simulation-extensions` runs the eight scenarios added in revision (`simulation/simulate_extensions.py`:
 a nonlinear and non-monotone reward, strongly dependent duration and overshoot, alarm runs that span
@@ -71,10 +69,31 @@ the application, baseline support removed by degrees, and reward transport viola
 through the persistence clock). Each uses 500 replicates, the first 400 with 200 bootstrap resamples,
 and a population contrast from four million pseudo-patients (two million where the alarm stream is
 simulated). Its seeds are fixed in the script and are separate from those of the nine submitted
-scenarios, whose results it does not touch. `requirements-revision.txt` records the exact versions
-the revision was run with.
+scenarios, whose results it does not touch. `tables/tables_revision.py --simulation-only` then writes
+the performance tables of all seventeen scenarios. `requirements-revision.txt` records the exact
+versions the revision was run with.
 
-`make simulation-figures` also draws Figure S9, the worked linkage examples, from the linkage code
+The paper letters its seventeen scenarios `A` to `Q` in the order of its design table, consecutively
+within each group of that table. The code keys them differently, and the seeds and saved results are
+tied to those keys, so the keys do not change; `alarmreplay/scenarios.py` holds the correspondence
+that the tables and figures print through:
+
+| Paper | Key in the code | Script |
+|---|---|---|
+| A, B, C | `A`, `G`, `D` | `simulate_linked_reward.py` |
+| D | `NL` | `simulate_extensions.py` |
+| E | `DEP015`, `DEP030` | `simulate_extensions.py` |
+| F, G, H, I | `B`, `C`, `I`, `J` | `simulate_linked_reward.py` |
+| J | `HILL` | `simulate_extensions.py` |
+| K1, K2, K3 | `LATCH_LO`, `LATCH_MID`, `LATCH_HI` | `simulate_extensions.py` |
+| L | `E` | `simulate_linked_reward.py` |
+| M | `SUP60` to `SUP300` | `simulate_extensions.py` |
+| N | `SUPNL100` to `SUPNL300` | `simulate_extensions.py` |
+| O | `F` | `simulate_linked_reward.py` |
+| P | `TR090` to `TR110` | `simulate_extensions.py` |
+| Q | `TH06`, `TH10` | `simulate_extensions.py` |
+
+`make simulation-figures` also draws Figure S2, the worked linkage examples, from the linkage code
 alone. The frequencies under its panel titles are results of the clinical analysis, read from
 `<work>/revision/LINKAGE_SENSITIVITY.json`; where that record is absent the examples are drawn
 without them.

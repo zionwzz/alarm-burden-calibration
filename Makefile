@@ -20,31 +20,31 @@ test:
 
 # Computationally intensive: four million pseudo-patients per scenario for the population truths,
 # 500 replicates per scenario, 400 per patient count. Writes simulation/results/ (not distributed)
-# and then the simulation tables into generated/tables/.
+# and then the tables of simulation diagnostics into generated/tables/.
 simulation:
 	$(PYTHON) simulation/run_submission_simulations.py
 	$(PYTHON) simulation/make_sim_table.py
 
-# Scenarios J to Q, added in revision: 500 replicates each, two to four million pseudo-patients for
-# each population truth. Writes simulation/results/_ext_jobs/, then the four simulation tables of the
-# revision into generated/tables/ (run `make simulation` first: the tables also hold the nine
-# submitted scenarios).
+# The eight scenarios added in revision (D, E, J, K, M, N, P and Q of the paper): 500 replicates
+# each, two to four million pseudo-patients for each population truth. Writes
+# simulation/results/_ext_jobs/, then the four simulation performance tables into generated/tables/
+# (run `make simulation` first: the tables hold all seventeen scenarios).
 simulation-extensions:
 	$(PYTHON) simulation/simulate_extensions.py
 	$(PYTHON) simulation/simulate_extensions.py --scenarios DEP015 --patients 600
 	$(PYTHON) simulation/simulate_extensions.py --scenarios DEP015 --patients 1200
 	$(PYTHON) tables/tables_revision.py --simulation-only
 
-# Figures 2, S6 and S7 are drawn from simulation/results/ (run `make simulation` first), Figure S8
-# from simulation/results/_ext_jobs/ as well (run `make simulation-extensions` first), and Figure S9,
+# Figures 2, S7 and S8 are drawn from simulation/results/ (run `make simulation` first), Figure S9
+# from simulation/results/_ext_jobs/ as well (run `make simulation-extensions` first), and Figure S2,
 # the worked linkage examples, from the linkage code alone; the frequencies under its panel titles
 # are read from the aggregate record of the clinical analysis and are left out where it is absent.
 simulation-figures:
 	$(PYTHON) figures/fig2_simulation.py
-	$(PYTHON) figures/figS6_simulation_laws.py
-	$(PYTHON) figures/figS7_simulation_replicates.py
-	$(PYTHON) figures/figS8_simulation_extensions.py
-	$(PYTHON) figures/figS9_linkage_cases.py
+	$(PYTHON) figures/figS2_linkage_cases.py
+	$(PYTHON) figures/figS7_simulation_laws.py
+	$(PYTHON) figures/figS8_simulation_replicates.py
+	$(PYTHON) figures/figS9_simulation_extensions.py
 
 # Figure 1, the framework diagram: a TikZ schematic with no data behind it (pdfLaTeX).
 framework-figure:
@@ -73,10 +73,10 @@ data-figures: framework-figure
 	$(PYTHON) figures/fig4_combined.py
 	$(PYTHON) figures/fig5_policy.py
 	$(PYTHON) figures/figS1_study_flow.py
-	$(PYTHON) figures/figS2_fit_grid.py
-	$(PYTHON) figures/figS3_conventions.py
-	$(PYTHON) figures/figS4_lag.py
-	$(PYTHON) figures/figS5_grid.py
+	$(PYTHON) figures/figS3_fit_grid.py
+	$(PYTHON) figures/figS4_conventions.py
+	$(PYTHON) figures/figS5_lag.py
+	$(PYTHON) figures/figS6_grid.py
 figures: simulation-figures data-figures
 
 # ---------------------------------------------------------------- analyses added in revision

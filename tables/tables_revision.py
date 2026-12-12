@@ -9,8 +9,8 @@ is formatted here from those records.
 
   TABLE_ABSOLUTE.tex        absolute linked alarm seconds and alarm runs (main text)
   TABLE_STRUCTURAL.tex      structural sensitivity summary (main text)
-  TAB_SIMULATION_MAIN.tex   principal simulation contrasts with Monte Carlo standard errors (main text)
-  TAB_SIMULATION_EXT.tex    additional scenarios, principal contrasts (main text)
+  TAB_SIMULATION_HOLD.tex   simulation scenarios A to J, in which joint transport and overlap hold (main text)
+  TAB_SIMULATION_BROKEN.tex simulation scenarios K to Q, in which a condition is violated (main text)
   STAB_ALARMSTATE.tex       recorded alarm-state fields of the rows counted and removed, and their spacing
   STAB_LINKSENS.tex         linkage conventions: classification changes and estimates
   STAB_DIFFICULT.tex        configurations that make linkage difficult
@@ -18,8 +18,8 @@ is formatted here from those records.
   STAB_TRANSPORT.tex        deliberate departures from reward transport
   STAB_HEATMAP.tex          the cells behind the duration-by-overshoot heat maps
   STAB_AVAILABILITY.tex     recording availability and patient-level dispersion
-  STAB_SIMFULL.tex          the nine submitted scenarios with both Monte Carlo standard errors
-  STAB_SIMEXT.tex           additional scenarios, complete comparisons
+  STAB_SIMFULL.tex          the nine scenarios of simulate_linked_reward.py, all six estimators
+  STAB_SIMEXT.tex           the eight scenarios of simulate_extensions.py, complete comparisons
   REVISION_NUMBERS.json     every number the revised text quotes from these records
 
 With --simulation-only the four simulation tables are written and nothing else is read: they need
@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from alarmreplay.paths import TABLES, WORK  # noqa: E402
-from alarmreplay.scenarios import PAPER_LETTER, PAPER_ORDER, SHORT_NAME  # noqa: E402
+from alarmreplay.scenarios import GROUPS, PAPER_LETTER, PAPER_ORDER, SHORT_NAME, ext_paper, letters  # noqa: E402
 
 REV = Path(WORK) / "revision"
 SIM = ROOT / "simulation" / "results"
@@ -78,38 +78,43 @@ STRATA_LABEL = {"shorter_than_30s": "Excursions shorter than 30 s", "30_to_120s"
                 "120s_or_longer": "Excursions of 120 s or longer", "overshoot_below_1_step": "Overshoot below 1 step",
                 "overshoot_1_to_4_steps": "Overshoot 1 to 4 steps", "overshoot_4_steps_or_more": "Overshoot 4 steps or more"}
 
-#: extension scenarios in the order and with the labels the paper uses
-EXT_ROWS = [
-    ("J", "NL", "max", "Nonlinear, non-monotone reward"),
-    ("K", "HILL", "max", "Depth model: duration and overshoot strongly dependent"),
-    ("L1", "LATCH_LO", "max", "Alarm runs span excursions, short hold; greatest overlap"),
-    ("L1", "LATCH_LO", "split", "\\quad same data; proportional split"),
-    ("L2", "LATCH_MID", "max", "Alarm runs span excursions, intermediate hold; greatest overlap"),
-    ("L2", "LATCH_MID", "split", "\\quad same data; proportional split"),
-    ("L3", "LATCH_HI", "max", "Alarm runs span excursions, long hold; greatest overlap"),
-    ("L3", "LATCH_HI", "split", "\\quad same data; proportional split"),
-    ("M", "DEP015", "max", "Patient effects as unequal as in the application (shape 0.15)"),
-    ("M", "DEP030", "max", "\\quad shape 0.30"),
-    ("M", "DEP015_n600", "max", "\\quad shape 0.15, 600 patients"),
-    ("M", "DEP015_n1200", "max", "\\quad shape 0.15, 1\\,200 patients"),
-    ("N", "SUP60", "max", "Baseline durations capped at 60 s"),
-    ("N", "SUP80", "max", "\\quad capped at 80 s"),
-    ("N", "SUP150", "max", "\\quad capped at 150 s"),
-    ("N", "SUP200", "max", "\\quad capped at 200 s"),
-    ("N", "SUP300", "max", "\\quad capped at 300 s"),
-    ("O", "SUPNL100", "max", "Declining tail reward, baseline capped at 100 s"),
-    ("O", "SUPNL150", "max", "\\quad capped at 150 s"),
-    ("O", "SUPNL300", "max", "\\quad capped at 300 s"),
-    ("P", "TR090", "max", "Candidate reward multiplied by 0.90"),
-    ("P", "TR095", "max", "\\quad by 0.95"),
-    ("P", "TR105", "max", "\\quad by 1.05"),
-    ("P", "TR110", "max", "\\quad by 1.10"),
-    ("Q", "TH06", "max", "Candidate persistence clock 6 s (baseline 8 s)"),
-    ("Q", "TH10", "max", "\\quad 10 s"),
+#: scenarios of simulate_extensions.py in the paper's order, with the labels the paper uses:
+#: (key, linkage rule, label). The paper letter of each row comes from alarmreplay/scenarios.py.
+_EXT = [
+    ("NL", "max", "Nonlinear, non-monotone reward"),
+    ("DEP015", "max", "Patient effects as unequal as in the application (shape 0.15)"),
+    ("DEP030", "max", "\\quad shape 0.30"),
+    ("DEP015_n600", "max", "\\quad shape 0.15, 600 patients"),
+    ("DEP015_n1200", "max", "\\quad shape 0.15, 1\\,200 patients"),
+    ("HILL", "max", "Depth model: duration and overshoot strongly dependent"),
+    ("LATCH_LO", "max", "Alarm runs span excursions, short hold; greatest overlap"),
+    ("LATCH_LO", "split", "\\quad same data; proportional split"),
+    ("LATCH_MID", "max", "Alarm runs span excursions, intermediate hold; greatest overlap"),
+    ("LATCH_MID", "split", "\\quad same data; proportional split"),
+    ("LATCH_HI", "max", "Alarm runs span excursions, long hold; greatest overlap"),
+    ("LATCH_HI", "split", "\\quad same data; proportional split"),
+    ("SUP60", "max", "Baseline durations capped at 60 s"),
+    ("SUP80", "max", "\\quad capped at 80 s"),
+    ("SUP150", "max", "\\quad capped at 150 s"),
+    ("SUP200", "max", "\\quad capped at 200 s"),
+    ("SUP300", "max", "\\quad capped at 300 s"),
+    ("SUPNL100", "max", "Declining tail reward, baseline capped at 100 s"),
+    ("SUPNL150", "max", "\\quad capped at 150 s"),
+    ("SUPNL300", "max", "\\quad capped at 300 s"),
+    ("TR090", "max", "Candidate reward multiplied by 0.90"),
+    ("TR095", "max", "\\quad by 0.95"),
+    ("TR105", "max", "\\quad by 1.05"),
+    ("TR110", "max", "\\quad by 1.10"),
+    ("TH06", "max", "Candidate persistence clock 6 s (baseline 8 s)"),
+    ("TH10", "max", "\\quad 10 s"),
 ]
+EXT_ROWS = [(ext_paper(key), key, rule, label) for key, rule, label in _EXT]
+#: the paper letters of the scenarios of simulate_extensions.py, as 'D, E, ... and Q'
+EXT_LETTERS = sorted({letter[0] for letter, _, _, _ in EXT_ROWS})
+EXT_LETTERS_TEXT = ", ".join(EXT_LETTERS[:-1]) + " and " + EXT_LETTERS[-1]
 
 
-#: the same rows with labels short enough for one line each in the main-text table
+#: the same rows with labels short enough for one line each in the main-text tables
 MAIN_EXT_LABEL = {
     ("NL", "max"): "Nonlinear, non-monotone reward",
     ("HILL", "max"): "Duration--overshoot dependence",
@@ -298,32 +303,94 @@ def table_structural(L, S):
             r"\begin{tabular}{@{}" + HANG + r"p{7.2cm}rrrr@{}}\toprule",
             " & " + " & ".join(CHSHORT[ch] for ch in CH) + r"\\\midrule"]
     tail = [r"\bottomrule\end{tabular}",
-            r"\tightnote{RR, respiration rate; HR, heart rate. Entries are percentage reductions unless stated; paired entries are duration-only / feature-augmented. Sampling intervals are 95\% patient-cluster bootstrap intervals (" + str(L["n_bootstrap"]) + r" resamples) conditional on the specification. The reward multiplier $\lambda$ replaces the transported reward $a_0$ by $\lambda a_0$ at the candidate limit, so the reduction becomes $100(1-\lambda\widehat\theta)$; $\lambda>1$ means more linked alarm time per candidate excursion than transport assumes. Complete results are in Supplementary Tables~\sref{stab:linkclass}--\sref{stab:targeted}. "
+            r"\tightnote{RR, respiration rate; HR, heart rate. Entries are percentage reductions unless stated; paired entries are duration-only / feature-augmented. Sampling intervals are 95\% patient-cluster bootstrap intervals (" + str(L["n_bootstrap"]) + r" resamples) conditional on the specification. The reward multiplier $\lambda$ replaces the transported reward $a_0$ by $\lambda a_0$ at the candidate limit, so the reduction becomes $100(1-\lambda\widehat\theta)$; $\lambda>1$ means more linked alarm time per candidate excursion than transport assumes. Complete results are in Supplementary Sections~\sref{s:linksens}--\sref{s:transens}. "
             + r"$^{a}$A 10-second onset window is shorter than this alarm's own onset delay (median 18 seconds) and leaves " + pc(w10["unlinked_share_of_alarm_seconds"], 0) + r"\% of its alarm time unlinked; it is excluded from the range (estimates " + f(w10["reduction_pct"]["duration"]) + r" and " + f(w10["reduction_pct"]["feature"]) + r"). "
             + r"$^{b}$A third specification: each candidate excursion keeps the overshoot it has relative to the limit in force (one step more than relative to the candidate limit); a single estimate, not a pair.}",
             r"\end{table}"]
     write("TABLE_STRUCTURAL.tex", head + rows + tail)
 
 
-def table_sim_main(R):
-    order = ["A", "B", "J", "E", "F"]                 # simulation keys of the main-text table, in its row order
-    M = [("replay", "Replay"), ("lrc_d", "Duration-only"), ("lrc_dz_pre", "Feature-augmented")]
-    rows = []
-    for sc in order:
-        for i, (k, lab) in enumerate(M):
-            v = R[sc][k]
-            cov = "---" if "coverage" not in v else f"{v['coverage']:.3f} ({v['mcse_coverage']:.3f})"
-            rows.append((f"{PAPER_LETTER[sc]}: {SHORT_NAME[sc]}" if i == 0 else "") + f" & {lab} & {f(v['bias'], 2)} ({v['mcse_bias']:.2f}) & {v['rmse']:.2f} & {cov}" + r"\\")
-        rows.append(r"\addlinespace")
-    head = [r"\begin{table}[htbp]\centering\small",
-            r"\caption{Simulation performance for the principal estimator and comparators in selected scenarios from Table~\ref{tab:simdesign}, with Monte Carlo standard errors (MCSE) in parentheses.}",
-            r"\label{tab:sim}",
-            r"\begin{tabular}{@{}llrrr@{}}\toprule",
-            r"Scenario & Method & Bias (MCSE) & RMSE & Coverage (MCSE)\\\midrule"]
-    tail = [r"\bottomrule\end{tabular}",
-            r"\tightnote{Bias and root mean squared error (RMSE) are percentage points for the true reduction in linked alarm-time burden. Each scenario uses 300 patients and 500 replicates; coverage uses the first 400 replicates and 200 patient bootstrap resamples. The MCSE of the bias combines the replicate and population-truth Monte Carlo errors; the MCSE of coverage is binomial. The feature map is selected on an independent sample. Nominal coverage is 0.95. Replay has no interval. Incomplete support and transport failure deliberately violate identification assumptions; the intervals are not expected to cover the scientific target in these settings. Scenarios J to Q are in Table~\ref{tab:simext}; complete Monte Carlo diagnostics for every scenario are in the supplement.}",
-            r"\end{table}"]
-    write("TAB_SIMULATION_MAIN.tex", head + rows + tail)
+#: labels of the scenarios of simulate_linked_reward.py in the main-text tables, by simulation key
+MAIN_BASE_LABEL = {"A": "Reference law", "G": "Stronger patient dependence", "D": "Pooled-cell heterogeneity",
+                   "B": "Overshoot and composition shift", "C": "Sparse feature cells (60 patients)",
+                   "I": "Duration-dependent zero inflation", "J": "Feature-dependent zero inflation",
+                   "E": "Baseline capped at 100 s", "F": "Candidate reward $\\times0.80$"}
+
+
+def sim_rows(R):
+    """Every row of the two main-text simulation tables in the paper's order: (letter, label, record)."""
+    rows = [(PAPER_LETTER[sc], MAIN_BASE_LABEL[sc], R[sc]) for sc in PAPER_ORDER]
+    for letter, key, rule, label in EXT_ROWS:
+        r = ext(key if rule == "max" else f"{key}_{rule}")
+        if r is not None:
+            rows.append((letter, MAIN_EXT_LABEL[(key, rule)], r))
+    return sorted(rows, key=lambda row: row[0])      # stable: the rows of one scenario keep their order
+
+
+def table_sim_groups(R):
+    """The two main-text tables: the groups of the design table in which joint transport and overlap
+    hold (scenarios A to J), and those in which a condition is violated (K to Q), in one layout."""
+    rows = sim_rows(R)
+
+    def body(groups):
+        out = []
+        for gi, (title, ls) in enumerate(groups):
+            if gi:
+                out.append(r"\addlinespace")
+            out.append(r"\multicolumn{8}{@{}l}{\emph{" + title + r"}}\\")
+            last = None
+            for letter, label, r in rows:
+                if letter[0] not in ls:
+                    continue
+                d, z = r["lrc_d"], r["lrc_dz_pre"]
+                out.append((r"\addlinespace[1.5pt]" + "\n" if last is not None and letter != last else "")
+                           + f"{letter if letter != last else ''} & {label} & {f(r['_truth'], 1)} & {f(r['replay']['bias'], 2)} & "
+                           f"{f(d['bias'], 2)} ({d['mcse_bias']:.2f}) & {d['coverage']:.3f} ({d['mcse_coverage']:.3f}) & "
+                           f"{f(z['bias'], 2)} ({z['mcse_bias']:.2f}) & {z['coverage']:.3f} ({z['mcse_coverage']:.3f})" + r"\\")
+                last = letter
+        return out
+
+    def head(caption, label, place):
+        return [r"\begin{table}[" + place + r"]\centering\footnotesize\setlength{\tabcolsep}{3.2pt}",
+                r"\caption{" + caption + "}",
+                r"\label{" + label + "}",
+                r"\begin{tabular}{@{}l" + HANG + r"p{5.1cm}rrrrrr@{}}\toprule",
+                r" & & & & \multicolumn{2}{c}{Duration-only} & \multicolumn{2}{c}{Feature-augmented}\\\cmidrule(lr){5-6}\cmidrule(l){7-8}",
+                r" & & & Replay & Bias & Coverage & Bias & Coverage\\",
+                r" & Scenario & Truth & bias & (MCSE) & (MCSE) & (MCSE) & (MCSE)\\\midrule"]
+
+    hold, broken = GROUPS[:2], GROUPS[2:]
+    # the captions and notes below name scenarios by letter: stop if the lettering has moved
+    assert [ls[0] for _, ls in hold] == ["A", "F"] and hold[-1][1][-1] == "J" and broken[0][1] == ["K"] and broken[-1][1][-1] == "Q"
+    assert letters(["B", "C", "J"]) == "F, G and I" and letters(["E", "F"]) == "L and O"
+    assert [ext_paper(k) for k in ("HILL", "LATCH_LO", "SUP60", "SUPNL100", "TR090", "TH06")] == ["J", "K1", "M", "N", "P", "Q"]
+    write("TAB_SIMULATION_HOLD.tex",
+          head(r"Simulation performance in scenarios A to J of Table~\ref{tab:simdesign}, in which joint transport and overlap hold: "
+               r"the true reduction, the bias of uncorrected replay, and the bias and coverage of the two calibrated estimators, "
+               r"with Monte Carlo standard errors (MCSE) in parentheses.", "tab:sim", "htbp")
+          + body(hold)
+          + [r"\bottomrule\end{tabular}",
+             r"\tightnote{Truth is the population percentage reduction in linked alarm-time burden; bias is in percentage points. "
+             r"Each row uses 500 replicates, the first 400 with 200 patient bootstrap resamples, and 300 patients unless stated. "
+             r"The MCSE of the bias combines the replicate and population-truth Monte Carlo errors; the MCSE of coverage is binomial. "
+             r"The feature map is selected on an independent sample. Nominal coverage is 0.95; replay has no interval. "
+             r"In F, G, I and J duration transport fails by construction, so the duration-only estimator is not expected to be unbiased; "
+             r"in J joint transport holds up to the coarsening of a continuous depth into four classes. "
+             r"Root mean squared errors and the other estimators are in Supplementary Section~\sref{s:simsupp}.}",
+             r"\end{table}"])
+    write("TAB_SIMULATION_BROKEN.tex",
+          head(r"Simulation performance in scenarios K to Q of Table~\ref{tab:simdesign}, in which a condition for calibration is violated, "
+               r"in most of them by degrees. Columns are as in Table~\ref{tab:sim}.", "tab:simext", "!htbp")
+          + body(broken)
+          + [r"\bottomrule\end{tabular}",
+             r"\tightnote{Truth is the population percentage reduction in linked alarm-time burden (negative values are increases); "
+             r"bias is in percentage points. Replicates, resamples and patient counts are as in Table~\ref{tab:sim}. "
+             r"In K the alarm stream and the linkage rule are simulated, so that alarm runs span several excursions and an excursion's reward "
+             r"depends on its neighbours; a run is attached to the excursion of greatest overlap unless the row says it is split in proportion to overlap. "
+             r"L, M and N remove baseline support for long durations by capping baseline durations; O, P and Q change the reward, "
+             r"or the persistence clock, at the candidate limit. In K, L, M (caps of 60 and 80 seconds), N (100 seconds), O, P and Q the conditions "
+             r"for calibration are violated by construction and the sampling intervals are not expected to cover.}",
+             r"\end{table}"])
 
 
 def ext_diag(key, r):
@@ -339,34 +406,6 @@ def ext_diag(key, r):
     return ""
 
 
-def table_sim_ext(main=True):
-    rows = []; last = None
-    for letter, key, rule, label in EXT_ROWS:
-        stem = key if rule == "max" else f"{key}_{rule}"
-        r = ext(stem)
-        if r is None:
-            continue
-        if main:
-            d, z = r["lrc_d"], r["lrc_dz_pre"]
-            rows.append((r"\addlinespace" + "\n" if letter != last and last is not None else "")
-                        + f"{letter if letter != last else ''} & {MAIN_EXT_LABEL[(key, rule)]} & {f(r['_truth'], 1)} & {f(r['replay']['bias'], 2)} & "
-                        f"{f(d['bias'], 2)} ({d['mcse_bias']:.2f}) & {d['coverage']:.3f} ({d['mcse_coverage']:.3f}) & "
-                        f"{f(z['bias'], 2)} ({z['mcse_bias']:.2f}) & {z['coverage']:.3f} ({z['mcse_coverage']:.3f})" + r"\\")
-        last = letter
-    head = [r"\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3.2pt}",
-            r"\caption{Simulation performance in scenarios J to Q, in which a condition is changed by degrees: bias and coverage of the two calibrated estimators, with Monte Carlo standard errors (MCSE) in parentheses. The designs are in Table~\ref{tab:simdesign} and the supplement.}",
-            r"\label{tab:simext}",
-            r"\begin{tabular}{@{}l" + HANG + r"p{4.7cm}rrrrrr@{}}\toprule",
-            r" & & & & \multicolumn{2}{c}{Duration-only} & \multicolumn{2}{c}{Feature-augmented}\\\cmidrule(lr){5-6}\cmidrule(l){7-8}",
-            r" & & & Replay & Bias & Coverage & Bias & Coverage\\",
-            r" & Scenario & Truth & bias & (MCSE) & (MCSE) & (MCSE) & (MCSE)\\\midrule"]
-    tail = [r"\bottomrule\end{tabular}",
-            r"\tightnote{Truth is the population percentage reduction in linked alarm-time burden (negative values are increases); bias is in percentage points. Each row uses 500 replicates, the first 400 with 200 patient bootstrap resamples, and 300 patients unless stated. In J, K and M the transport conditions hold (in K up to the coarsening of a continuous depth into four classes). In L the alarm stream and the linkage rule are simulated, so that alarm runs span several excursions and an excursion's reward depends on its neighbours; a run is attached to the excursion of greatest overlap unless the row says it is split in proportion to overlap. N and O remove baseline support for long durations by capping baseline durations; P and Q change the reward, or the persistence clock, at the candidate limit. Nominal coverage is 0.95; in L, N (caps of 60 and 80 seconds), O (100 seconds), P and Q the conditions for calibration are violated by construction and the sampling intervals are not expected to cover.}",
-            r"\end{table}"]
-    write("TAB_SIMULATION_EXT.tex", head + rows + tail)
-
-
-# ------------------------------------------------------------------------------------- supplement
 def stab_alarmstate(L, Dsc):
     """Two panels: the recorded state fields of the alarm records, and how the kept records are spaced."""
     rows = []
@@ -610,7 +649,7 @@ def stab_transport(S):
 def stab_heatmap(Dsc, S):
     hdr = r"\toprule Duration (s) & Overshoot (steps) & Excursions & Ratio & Linked (\%) & Coarsened (\%)\\\midrule"
     out = lt_open("llrrrr", r"\small") + [
-        r"\caption{The cells behind the duration-by-overshoot heat maps of main Figure 4: excursions, the ratio of linked alarm seconds to excursion seconds, the share of excursions with any linked alarm, and the share of the cell's excursion seconds that the feature-augmented estimator reads from the duration-only rate under the prespecified map (coarsened). Cells with fewer than " + str(Dsc["report_floor"]) + r" excursions are not reported, as in the primary export; cells with no excursion are omitted.}\label{stab:heatmap}\\",
+        r"\caption{The cells behind the duration-by-overshoot heat maps of Figure 4 of the main text: excursions, the ratio of linked alarm seconds to excursion seconds, the share of excursions with any linked alarm, and the share of the cell's excursion seconds that the feature-augmented estimator reads from the duration-only rate under the independently selected map (coarsened). Cells with fewer than " + str(Dsc["report_floor"]) + r" excursions are not reported, as in the primary export; cells with no excursion are omitted.}\label{stab:heatmap}\\",
         hdr + r"\endfirsthead", hdr + r"\endhead", r"\bottomrule\endfoot"]
     OB = ["0 to $<$1", "1 to $<$2", "2 to $<$4", "4 to $<$8", "8 to $<$16", "16 or more"]
     G = {"<10s": "$<$10", "10-20s": "10 to $<$20", "20-40s": "20 to $<$40", "40-120s": "40 to $<$120", ">=120s": "$\\geq$120 (pooled tail)"}
@@ -674,7 +713,7 @@ def stab_availability(Dsc):
             r"\begin{tabular}{@{}" + HANG + r"p{6.6cm}rrrr@{}}\toprule",
             " & " + " & ".join(CHSHORT[ch] for ch in CH) + r"\\\midrule"]
     tail = [r"\bottomrule\end{tabular}",
-            r"\tightnote{RR, respiration rate; HR, heart rate. Over the " + num(a["admissions"]) + r" admissions with an alarm record on any of the four channels, the longest of the channel spans has median " + f"{a['monitored_span_hours'][2]:.1f}" + r" hours (interquartile range " + f"{a['monitored_span_hours'][1]:.1f} to {a['monitored_span_hours'][3]:.1f}" + r"; 10th to 90th percentile " + f"{a['monitored_span_hours'][0]:.1f} to {a['monitored_span_hours'][4]:.1f}" + r"); " + pc(a["share_with_span_up_to_24h"], 0) + r"\% of admissions have at most 24 hours and " + pc(a["share_with_span_over_72h"], 0) + r"\% more than 72. Hours with a measurement count each measurement sample as two seconds, the nominal interval. The simulation's patient effects are gamma with shape 4 in scenario A, 1.2 in B and 0.15 in M.}",
+            r"\tightnote{RR, respiration rate; HR, heart rate. Over the " + num(a["admissions"]) + r" admissions with an alarm record on any of the four channels, the longest of the channel spans has median " + f"{a['monitored_span_hours'][2]:.1f}" + r" hours (interquartile range " + f"{a['monitored_span_hours'][1]:.1f} to {a['monitored_span_hours'][3]:.1f}" + r"; 10th to 90th percentile " + f"{a['monitored_span_hours'][0]:.1f} to {a['monitored_span_hours'][4]:.1f}" + r"); " + pc(a["share_with_span_up_to_24h"], 0) + r"\% of admissions have at most 24 hours and " + pc(a["share_with_span_over_72h"], 0) + r"\% more than 72. Hours with a measurement count each measurement sample as two seconds, the nominal interval. The simulation's patient effects are gamma with shape 4 in scenario " + PAPER_LETTER["A"] + r", 1.2 in " + PAPER_LETTER["G"] + r" and 0.15 in " + ext_paper("DEP015") + r".}",
             r"\end{table}"]
     write("STAB_AVAILABILITY.tex", head + rows + tail)
 
@@ -687,7 +726,7 @@ def stab_simfull(R):
     hdr = (r"\toprule & & MCSE & Empirical & & & MCSE\\" + "\n"
            r"Method & Bias & (bias) & SD & RMSE & Coverage & (coverage)\\\midrule")
     out = lt_open("lrrrrrr", r"\small") + [
-        r"\caption{Simulation accuracy and Monte Carlo uncertainty in scenarios A to I of main Table 1. MCSE, Monte Carlo standard error.}\label{stab:simfull}\\",
+        r"\caption{Simulation accuracy and Monte Carlo uncertainty of all six estimators in scenarios " + letters(PAPER_ORDER) + r" of Table 1 of the main text. MCSE, Monte Carlo standard error.}\label{stab:simfull}\\",
         hdr + r"\endfirsthead", hdr + r"\endhead", r"\bottomrule\endfoot"]
     for sc in PAPER_ORDER:
         d = R[sc]
@@ -708,7 +747,7 @@ def stab_simext():
     hdr = (r"\toprule & & MCSE & Empirical & & & MCSE & Mean\\" + "\n"
            r"Method & Bias & (bias) & SD & RMSE & Coverage & (coverage) & SE/SD\\\midrule")
     out = lt_open("lrrrrrrr", r"\small") + [
-        r"\caption{Simulation scenarios J to Q: accuracy and Monte Carlo uncertainty. Bias, empirical standard deviation and root mean squared error are percentage points of the reduction in linked alarm-time burden. MCSE, Monte Carlo standard error; mean SE/SD, mean bootstrap standard error over the empirical standard deviation. The baseline-reward oracle is not defined where the reward of an excursion depends on its neighbours (L).}\label{stab:simext}\\",
+        r"\caption{Simulation accuracy and Monte Carlo uncertainty in scenarios " + EXT_LETTERS_TEXT + r" of Table 1 of the main text. Bias, empirical standard deviation and root mean squared error are percentage points of the reduction in linked alarm-time burden. MCSE, Monte Carlo standard error; mean SE/SD, mean bootstrap standard error over the empirical standard deviation. The baseline-reward oracle is not defined where the reward of an excursion depends on its neighbours (" + ext_paper("LATCH_LO")[0] + r").}\label{stab:simext}\\",
         hdr + r"\endfirsthead", hdr + r"\endhead", r"\bottomrule\endfoot"]
     for letter, key, rule, label in EXT_ROWS:
         stem = key if rule == "max" else f"{key}_{rule}"
@@ -776,7 +815,7 @@ def numbers(L, S, Dsc, R):
 def main():
     # the simulation tables need no restricted data: they are written first, and alone with --simulation-only
     R = json.loads((SIM / "SIMULATION_LINKED_REWARD.json").read_text())
-    table_sim_main(R); table_sim_ext(); stab_simfull(R); stab_simext()
+    table_sim_groups(R); stab_simfull(R); stab_simext()
     if "--simulation-only" in sys.argv[1:]:
         print("  simulation tables only; the other tables need the records under <work>/revision")
         return
